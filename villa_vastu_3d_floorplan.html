@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vastu G+1 Villa, 5 BHK – East-facing 3D Model & Plans</title>
+<style>
+:root{--bg:#f6f7f9;--fg:#1b1f27;--mut:#5b6575;--card:#ffffff;--bd:#d5dae2;--ac:#1f4e9c;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11151c;--fg:#e8ecf2;--mut:#9aa6b8;--card:#1a212c;--bd:#2c3644;--ac:#7fa8ee;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#11151c;--fg:#e8ecf2;--mut:#9aa6b8;--card:#1a212c;--bd:#2c3644;--ac:#7fa8ee;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 Arial,Helvetica,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:14px}
+h1{font-size:20px;margin:4px 0}.sub{color:var(--mut);margin:0 0 10px}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.stats span{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:5px 10px;font-size:13px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+button,label.chk{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:7px 12px;cursor:pointer}
+button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px}
+#v3{width:100%;height:min(62vh,560px);border-radius:8px;overflow:hidden}#v3 canvas{display:block}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.hint{color:var(--mut);font-size:12px}
+.pl{overflow-x:auto}svg{max-width:100%;height:auto;display:block;margin:0 auto}
+svg text{fill:var(--fg);font-family:Arial,Helvetica,sans-serif}
+table{border-collapse:collapse;width:100%;margin-top:10px;font-size:13px}
+th,td{border-bottom:1px solid var(--bd);padding:5px 8px;text-align:left;vertical-align:top}th{color:var(--mut);font-weight:600}
+td.n,th.n{text-align:right}.note{color:var(--mut);font-size:12px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Vastu G+1 Villa, 5 BHK – East-facing, 60 × 60 ft plot</h1>
+<p class="sub">Road on the East. Concept layout for estimation – not a drawing for construction or approval.</p>
+<div class="stats"><span>Plot 3,600 sq ft</span><span>Ground floor 2,250 sq ft</span><span>First floor 2,100 sq ft</span><span>5 bedrooms · 6 toilets</span><span>Footprint 45 ft (E–W) × 50 ft (N–S)</span></div>
+<div class="tabs" id="tabs">
+<button data-t="3d" class="on">3D model</button><button data-t="gf">Ground floor</button><button data-t="ff">First floor</button><button data-t="vs">Vastu checklist</button>
+</div>
+<div class="card" id="p3d"><div id="v3"></div>
+<div class="tools">
+<label class="chk"><input type="checkbox" id="cFF" checked> First floor</label>
+<label class="chk"><input type="checkbox" id="cRF" checked> Roof</label>
+<label class="chk"><input type="checkbox" id="cRot"> Auto-rotate</label>
+<span class="hint">Road (East) is on the right side. Drag to orbit · scroll or pinch to zoom · right-drag to pan</span></div></div>
+<div class="card" id="p2d" style="display:none">
+<label class="chk"><input type="checkbox" id="cZ"> Show Vastu zones</label>
+<div class="pl" id="plan"></div><div id="sched"></div></div>
+<div class="card" id="pvs" style="display:none"><div id="vtab"></div>
+<p class="note">Vastu Shastra is traditional guidance, not an engineering or legal requirement. Structural design, soil conditions, setbacks and local building rules take priority; a Vastu consultant and an architect should confirm the final plan.</p></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+// [name, x, y, w, h, type] in feet. x: 0 = West → 45 = East (road side). y: 0 = North → 50 = South.
+const GF=[
+['Bedroom 1',0,0,16,15,'bed'],['Bath 1',16,0,6,15,'bath'],['Living',22,0,13,15,'liv'],['Pooja',35,0,10,8,'pooja'],['Foyer',35,8,10,7,'misc'],
+['Bedroom 2',0,15,16,13,'bed'],['Bath 2',16,15,6,17,'bath'],['Open lobby',22,15,7,17,'lobby'],['Dining',29,15,16,17,'din'],
+['Common toilet',0,28,16,6,'bath'],['Store',0,34,16,16,'misc'],['Staircase',16,32,13,18,'stair'],['Kitchen',29,32,16,18,'kit']];
+const FF=[
+['Bedroom 3',0,0,16,15,'bed'],['Bath 3',16,0,6,15,'bath'],['Family lounge',22,0,13,15,'liv'],['Balcony (open)',35,0,10,15,'open'],
+['Bedroom 4',0,15,16,13,'bed'],['Bath 4',16,15,6,17,'bath'],['Open lobby',22,15,7,17,'lobby'],['Study',29,15,16,17,'liv'],
+['Master bath',0,28,16,6,'bath'],['Master bedroom',0,34,16,16,'bed'],['Staircase',16,32,13,18,'stair'],['Home theatre',29,32,16,18,'liv']];
+const COL={bed:'#f1e2cf',bath:'#cde6ef',kit:'#f6e0b8',liv:'#e9e4f5',din:'#dff0d8',stair:'#e3e3e3',misc:'#ece9e2',open:'#d8ecd0',pooja:'#fde7a9',lobby:'#fff6d6'};
+const NOTE={'Pooja':'NE corner','Foyer':'Main entrance, NE of east wall','Kitchen':'SE; cook facing East','Open lobby':'Centre (Brahmasthan) – keep open & light','Master bedroom':'SW; sleep with head to South','Staircase':'South; ascends clockwise','Living':'North','Dining':'Next to kitchen','Bedroom 1':'NW','Bedroom 3':'NW','Bedroom 2':'West','Bedroom 4':'West','Store':'SW heavy storage','Balcony (open)':'NE, open to sky','Common toilet':'West','Master bath':'West, above common toilet','Study':'East','Family lounge':'North'};
+
+function plan(R,name,zones){
+  const S=13,M=34,P=60,W=P*S+2*M,ox=M+5*S,oy=M+5*S,gf=name==='Ground floor';
+  let s=`<svg viewBox="0 0 ${W} ${W}" role="img" aria-label="${name} plan">`;
+  s+=`<rect x="${M}" y="${M}" width="${P*S}" height="${P*S}" fill="none" stroke="#888" stroke-dasharray="6 4"/>`;
+  s+=`<text x="${W/2}" y="24" text-anchor="middle" font-size="11">NORTH · 5 ft setback</text><text x="${W/2}" y="${W-10}" text-anchor="middle" font-size="11">SOUTH · 5 ft setback</text>`;
+  s+=`<text transform="translate(16 ${W/2}) rotate(-90)" text-anchor="middle" font-size="11">WEST · 5 ft setback</text><text transform="translate(${W-12} ${W/2}) rotate(90)" text-anchor="middle" font-size="11">EAST · FRONT / ROAD · 10 ft setback</text>`;
+  s+=`<g transform="translate(16 16)"><path d="M0 8 L0 -8 M-4 -3 L0 -8 L4 -3" stroke="#c0392b" stroke-width="2" fill="none"/></g><text x="26" y="20" font-size="11" font-weight="700">N</text>`;
+  R.forEach(([n,x,y,w,h,t])=>{
+    const X=ox+x*S,Y=oy+y*S,pw=w*S,ph=h*S,o=t==='open';
+    s+=`<rect x="${X}" y="${Y}" width="${pw}" height="${ph}" fill="${COL[t]}" stroke="#2a2a2a" stroke-width="${o?1:2.5}" ${o?'stroke-dasharray="5 3"':''}/>`;
+    if(t==='stair'){for(let i=1;i<=13;i++){const yy=Y+8+i*(ph-16)/14;s+=`<line x1="${X+10}" x2="${X+pw-10}" y1="${yy}" y2="${yy}" stroke="#555"/>`}
+      s+=`<text x="${X+pw/2}" y="${Y+ph/2-4}" text-anchor="middle" font-size="11" font-weight="600" style="paint-order:stroke;stroke:${COL.stair};stroke-width:4px">Staircase</text><text x="${X+10}" y="${Y+ph-3}" font-size="9">UP</text>`;}
+    else{const fs=pw<95?9:11;s+=`<text x="${X+pw/2}" y="${Y+ph/2-1}" text-anchor="middle" font-size="${fs}" font-weight="600">${n}</text><text x="${X+pw/2}" y="${Y+ph/2+12}" text-anchor="middle" font-size="9">${w}′ × ${h}′</text>`;}
+  });
+  if(gf){
+    s+=`<rect x="${ox+45*S-3}" y="${oy+9*S}" width="6" height="${4*S}" fill="#8a5a2b"/><text x="${ox+44*S}" y="${oy+16.2*S}" text-anchor="end" font-size="9">MAIN DOOR</text>`;
+    s+=`<rect x="${ox+45*S}" y="${oy+33*S}" width="${10*S}" height="${15*S}" fill="none" stroke="#555" stroke-dasharray="5 3"/><text x="${ox+50*S}" y="${oy+40.5*S}" text-anchor="middle" font-size="10">Car parking</text><text x="${ox+50*S}" y="${oy+42*S}" text-anchor="middle" font-size="9">canopy (SE)</text>`;
+    s+=`<rect x="${ox+47*S}" y="${oy+2*S}" width="${4*S}" height="${4*S}" fill="#cde6ef" stroke="#555"/><text x="${ox+49*S}" y="${oy+4.2*S}" text-anchor="middle" font-size="9">Sump</text><text x="${ox+49*S}" y="${oy+5.2*S}" text-anchor="middle" font-size="9">(NE)</text>`;
+    [[8,13],[34,46]].forEach(g=>s+=`<line x1="${ox+55*S}" x2="${ox+55*S}" y1="${oy+g[0]*S}" y2="${oy+g[1]*S}" stroke="#8a5a2b" stroke-width="5"/>`);
+    s+=`<text x="${ox+55*S-6}" y="${oy+7.4*S}" text-anchor="end" font-size="9">Gate</text><text x="${ox+55*S-6}" y="${oy+33.4*S}" text-anchor="end" font-size="9">Vehicle gate</text>`;
+  } else s+=`<text x="${ox+50*S}" y="${oy+7*S}" text-anchor="middle" font-size="10">Terrace / yard</text>`;
+  if(zones){const zx=[0,15,30,45],zy=[0,50/3,100/3,50],L=[['NW','N','NE'],['W','C','E'],['SW','S','SE']];
+    for(let r=0;r<3;r++)for(let c=0;c<3;c++){s+=`<rect x="${ox+zx[c]*S}" y="${oy+zy[r]*S}" width="${15*S}" height="${50/3*S}" fill="#e0a800" fill-opacity=".10" stroke="#b8860b" stroke-dasharray="3 3"/><text x="${ox+zx[c]*S+5}" y="${oy+zy[r]*S+13}" font-size="12" font-weight="700" fill="#b8860b" style="fill:#b8860b">${L[r][c]}</text>`}}
+  return s+'</svg>';
+}
+function sched(R,label){let tot=0;const rows=R.map(([n,x,y,w,h,t])=>{const a=w*h;if(t!=='open')tot+=a;return `<tr><td>${n}</td><td>${w}′ × ${h}′</td><td class="n">${a}${t==='open'?' (open)':''}</td><td>${NOTE[n]||''}</td></tr>`}).join('');
+  return `<table><tr><th>${label} room</th><th>Size</th><th class="n">Area (sq ft)</th><th>Vastu position</th></tr>${rows}<tr><th>Built-up area (enclosed)</th><th></th><th class="n">${tot}</th><th></th></tr></table>`}
+const VS=[
+['Plot facing','East-facing; 10 ft front setback, 5 ft on N, S and W','East and North should have more open space. The north gap is only 5 ft, so this is a compromise.'],
+['Main entrance','North part of the east wall (NE), via the foyer','East or NE entry is considered the most auspicious.'],
+['Pooja room','NE corner, ground floor','North-East (Ishanya).'],
+['Living room','North side','North, NE or East.'],
+['Kitchen','SE corner; cook faces East','South-East (Agneya).'],
+['Dining','Beside the kitchen, east-centre','Adjacent to the kitchen, or West.'],
+['Brahmasthan (centre)','Open lobby on both floors; no toilet, stair or kitchen','Keep the centre open, light and free of heavy load.'],
+['Master bedroom','SW corner, first floor; head to South while sleeping','South-West (Nairutya), the heaviest zone.'],
+['Other bedrooms','NW and West (two each floor, guests / children)','North-West and West.'],
+['Toilets','West / NW-centre side; stacked above one another','Avoid NE, SW, SE and the centre.'],
+['Staircase','South, turning clockwise upward','South, West or SW; away from NE and centre.'],
+['Balcony','NE, open to sky, first floor','Open space in NE.'],
+['Water','Sump / borewell in NE yard; overhead tank on SW roof','Underground water NE; overhead tank SW or West.'],
+['Parking','SE of front yard under a canopy','SE or NW.'],
+['Compound wall','West and South walls 6 ft; North and East walls 4 ft','Heavier / higher in the South and West.']];
+function vtab(){return `<table><tr><th>Element</th><th>In this design</th><th>Vastu guideline</th></tr>${VS.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>`}
+
+// ---------- 3D ----------
+const T=THREE,box=(w,h,d)=>new T.BoxGeometry(w,h,d);
+const mat=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.9},o||{}));
+const M={wall:mat('#efe9dd'),slab:mat('#cfcac0'),rail:mat('#6b7280'),glass:mat('#7fb8e6',{transparent:true,opacity:.6,roughness:.2}),door:mat('#8a5a2b'),grass:mat('#8fbf7a'),plot:mat('#b7d6a6'),road:mat('#8d8d8d'),cw:mat('#d8cdb8'),roof:mat('#bdb7ab'),acc:mat('#b86b4b'),sump:mat('#6fa8c9')};
+const host=document.getElementById('v3'),$=id=>document.getElementById(id);
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(40,1,1,500),ren=new T.WebGLRenderer({antialias:true});
+ren.shadowMap.enabled=true;host.appendChild(ren.domElement);
+const ctl=new T.OrbitControls(cam,ren.domElement);ctl.target.set(0,10,0);ctl.maxPolarAngle=Math.PI*.49;cam.position.set(85,50,70);ctl.update();
+scene.add(new T.HemisphereLight(0xffffff,0x778899,.75));
+const sun=new T.DirectionalLight(0xffffff,.8);sun.position.set(60,90,50);sun.castShadow=true;
+Object.assign(sun.shadow.camera,{left:-60,right:60,top:60,bottom:-60,near:1,far:250});sun.shadow.mapSize.set(2048,2048);scene.add(sun);
+const gG=new T.Group(),gF=new T.Group(),gR=new T.Group();scene.add(gG,gF,gR);
+function put(g,geo,m,x,y,z){const b=new T.Mesh(geo,m);b.position.set(x,y,z);b.castShadow=b.receiveShadow=true;g.add(b);return b}
+function wall(g,x1,z1,x2,z2,y0,h,m,th){const hz=z1===z2,L=Math.abs(hz?x2-x1:z2-z1)+th;return put(g,hz?box(L,h,th):box(th,h,L),m,(x1+x2)/2,y0+h/2,(z1+z2)/2)}
+function level(R,y0,g,stairs){
+  R.forEach(([n,x,y,w,h,t])=>{
+    const X1=x-25,X2=x+w-25,Z1=y-25,Z2=y+h-25,cx=(X1+X2)/2,cz=(Z1+Z2)/2;
+    const fl=new T.Mesh(new T.PlaneGeometry(w,h),mat(COL[t]));fl.rotation.x=-Math.PI/2;fl.position.set(cx,y0+.03,cz);fl.receiveShadow=true;g.add(fl);
+    const op=t==='open';
+    [[X1,Z1,X2,Z1],[X1,Z2,X2,Z2],[X1,Z1,X1,Z2],[X2,Z1,X2,Z2]].forEach(e=>wall(g,...e,y0,op?3:10,op?M.rail:M.wall,op?.3:.6));
+    if(op||t==='stair'||t==='lobby')return;
+    [[x===0,'L'],[x+w===45,'R'],[y===0,'B'],[y+h===50,'F']].forEach(([on,k])=>{if(!on)return;const v=k==='L'||k==='R',len=v?h:w;if(len<6)return;
+      const px=k==='L'?X1:k==='R'?X2:cx,pz=k==='B'?Z1:k==='F'?Z2:cz;
+      if(n==='Foyer'&&k==='R')put(g,box(.9,7,4),M.door,px,y0+3.5,pz);
+      else put(g,v?box(.9,4,Math.min(5,len-2)):box(Math.min(5,len-2),4,.9),M.glass,px,y0+5,pz)});
+    if(stairs&&t==='stair')for(let i=0;i<20;i++)put(g,box(4,.5*(i+1),.65),M.wall,X1+4,y0+.25*(i+1),Z2-1-i*.65);
+  });
+}
+// site: grass, east road, plot, paths, sump
+put(gG,new T.PlaneGeometry(170,170),M.grass,0,-.02,0).rotation.x=-Math.PI/2;
+put(gG,box(14,.06,170),M.road,37,.03,0);put(gG,box(60,.1,60),M.plot,0,.05,0);
+put(gG,box(10,.12,15),M.road,25,.1,15.5);put(gG,box(10,.1,4),M.road,25,.1,-13.5);put(gG,box(4,.3,4),M.sump,25,.15,-21);
+// compound wall: W and S 6 ft, N and E 4 ft; gates on east
+[[-30,-30,-30,30,6],[-30,30,30,30,6],[-30,-30,30,-30,4],[30,-30,30,-16,4],[30,-11,30,9,4],[30,21,30,30,4]].forEach(e=>wall(gG,e[0],e[1],e[2],e[3],0,e[4],M.cw,.8));
+// parking canopy in SE front yard
+[[21,9],[29,9],[21,22],[29,22]].forEach(p=>put(gG,box(.8,9,.8),M.rail,p[0],4.5,p[1]));put(gG,box(10.5,.4,14.5),M.roof,25,9.2,15.5);
+// plinth + GF; FF slab + FF; roof
+put(gG,box(45,2,50),M.slab,-2.5,1,0);level(GF,2,gG,true);
+put(gF,box(45,.5,50),M.slab,-2.5,12.25,0);level(FF,12.5,gF,false);
+put(gR,box(45,.5,50),M.roof,-2.5,22.75,0);
+[[-25,-25,20,-25],[-25,25,20,25],[-25,-25,-25,25],[20,-25,20,25]].forEach(e=>wall(gR,...e,23,3,M.wall,.5));
+put(gR,box(11,8,11),M.wall,-3,27,18);put(gR,box(12,.5,12),M.roof,-3,31.25,18);
+put(gR,new T.CylinderGeometry(2.2,2.2,3.5,20),M.acc,-21,24.8,20);
+$('cFF').onchange=e=>{gF.visible=e.target.checked;gR.visible=e.target.checked&&$('cRF').checked};
+$('cRF').onchange=e=>{gR.visible=e.target.checked&&$('cFF').checked};
+$('cRot').onchange=e=>{ctl.autoRotate=e.target.checked;ctl.autoRotateSpeed=1.2};
+function size(){const w=host.clientWidth,h=host.clientHeight;if(!w)return;ren.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(size).observe(host);size();
+const mq=matchMedia('(prefers-color-scheme: dark)');function sky(){scene.background=new T.Color(mq.matches?'#1b2330':'#dbe7f3')}sky();mq.addEventListener&&mq.addEventListener('change',sky);
+(function loop(){requestAnimationFrame(loop);ctl.update();ren.render(scene,cam)})();
+
+// tabs
+let cur='3d';
+function show(){$('p3d').style.display=cur==='3d'?'':'none';$('p2d').style.display=cur==='gf'||cur==='ff'?'':'none';$('pvs').style.display=cur==='vs'?'':'none';
+  if(cur==='3d')size();
+  if(cur==='gf'||cur==='ff'){const R=cur==='gf'?GF:FF,nm=cur==='gf'?'Ground floor':'First floor';$('plan').innerHTML=plan(R,nm,$('cZ').checked);$('sched').innerHTML=sched(R,nm)}
+  if(cur==='vs')$('vtab').innerHTML=vtab()}
+$('tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;cur=t;[...$('tabs').children].forEach(b=>b.classList.toggle('on',b===e.target));show()};
+$('cZ').onchange=show;
+</script>
+</body>
+</html>
